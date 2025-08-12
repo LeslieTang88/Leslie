@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CYBERBIZ 互動式行銷策略儀表板 (藍白 icon 版)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" xintegrity="sha512-SnH5WK+bZxgPHs44uWIX+LLJAJ9/2PkPKZ5QiAj6Ta86w+fsb2TkcmfRyVX3pBnMFcV7oQPJkl9QevSCWr3W6A==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+    <!-- Chosen Palette: Modern Blues and Warm Neutrals -->
+    <!-- Application Structure Plan: A tabbed, dashboard-style interface is used to transform the linear report into a non-linear, explorable application. The main sections are '總覽' (Overview), '策略藍圖' (Strategy Blueprint), '社群經營' (Social Media), '行銷創意' (Marketing Initiatives), and '團隊與AI' (Team & AI). This structure breaks down the dense information into thematic, manageable chunks, allowing users to quickly navigate to areas of interest. The goal is to enhance usability and facilitate a deeper understanding of the strategy through interactive exploration of every detail from the source report. -->
+    <!-- Visualization & Content Choices: Key KPIs are visualized with a Chart.js bar chart for immediate impact (Goal: Inform/Compare). The execution plan is an interactive grid, more dynamic than a static table (Goal: Organize). Creative ideas use accordions for clean presentation (Goal: Organize). The KOL plan is a CSS-based process flow, and the team structure is a CSS flexbox org chart, both enhancing visual engagement over simple lists (Goal: Organize/Change). All choices avoid SVG/Mermaid, using HTML/CSS or Chart.js (Canvas) to create a rich interactive experience. -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+    <style>
+        body {
+            font-family: 'Noto Sans TC', sans-serif;
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 350px;
+            max-height: 400px;
+        }
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 400px;
+            }
+        }
+        .tab-active {
+            border-color: #2563eb;
+            color: #2563eb;
+            font-weight: 700;
+        }
+        .tab-inactive {
+            border-color: transparent;
+            color: #4b5563;
+        }
+        .accordion-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease-out;
+        }
+        .icon-bg {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background-color: #dbeafe; /* light blue */
+            color: #1e40af; /* dark blue */
+        }
+    </style>
+</head>
+<body class="bg-blue-50 text-slate-800">
+
+    <div id="app" class="container mx-auto p-4 md:p-8">
+
+        <header class="text-center mb-8 bg-white p-6 rounded-xl shadow-lg">
+            <h1 class="text-3xl md:text-4xl font-bold text-slate-900">CYBERBIZ 互動式行銷策略儀表板</h1>
+            <p class="mt-2 text-slate-600">將靜態報告轉化為動態、可探索的完整策略藍圖。</p>
+        </header>
+
+        <nav class="mb-8 border-b border-slate-200">
+            <ul class="flex flex-wrap -mb-px text-sm font-medium text-center">
+                <li class="mr-2">
+                    <button class="inline-block p-4 border-b-2 rounded-t-lg tab-active" data-tab="overview">總覽</button>
+                </li>
+                <li class="mr-2">
+                    <button class="inline-block p-4 border-b-2 rounded-t-lg tab-inactive" data-tab="blueprint">策略藍圖</button>
+                </li>
+                <li class="mr-2">
+                    <button class="inline-block p-4 border-b-2 rounded-t-lg tab-inactive" data-tab="social">社群經營</button>
+                </li>
+                <li class="mr-2">
+                    <button class="inline-block p-4 border-b-2 rounded-t-lg tab-inactive" data-tab="initiatives">行銷創意</button>
+                </li>
+                <li>
+                    <button class="inline-block p-4 border-b-2 rounded-t-lg tab-inactive" data-tab="team_ai">團隊與AI</button>
+                </li>
+            </ul>
+        </nav>
+
+        <main>
+            <!-- Overview Section -->
+            <section id="overview" class="content-section space-y-8">
+                <div>
+                    <h2 class="text-2xl font-bold text-slate-800 mb-4">策略前言與公司戰略</h2>
+                    <p class="text-slate-600 mb-6">本計畫從行銷主導者的視角出發，旨在解決團隊痛點並把握市場機會，以實現公司願景。以下為核心觀點與戰略分析，為後續行動奠定基礎。</p>
+                    <div class="grid md:grid-cols-2 gap-6 text-slate-700">
+                        <div class="bg-white p-6 rounded-xl shadow-sm">
+                            <h3 class="font-bold text-lg mb-2 flex items-center text-blue-600"><i class="fas fa-user-tie mr-2"></i>角色觀點與組織痛點</h3>
+                            <p class="text-sm">從行銷主導者的視角，看到一個高度策略性與創造性的重建機會。組織面臨從多位代理主管過渡、團隊方向分歧、創意不足等痛點，亟需進入穩定並突破的新階段。</p>
+                        </div>
+                        <div class="bg-white p-6 rounded-xl shadow-sm">
+                            <h3 class="font-bold text-lg mb-2 flex items-center text-blue-600"><i class="fas fa-chart-line mr-2"></i>公司願景與市場分析</h3>
+                            <ul class="list-disc list-inside text-sm space-y-1">
+                                <li>公司願景與使命：成為亞洲領先的智慧電商 SaaS 平台，助力中小企業數位轉型與成長。</li>
+                                <li>市場趨勢：電商快速發展，AI 智能化需求上升，競爭激烈，品牌差異化與用戶體驗成關鍵。</li>
+                                <li>競爭分析：分析主要競品優劣勢，找出 Cyberbiz 的獨特賣點（USP）與市場空白。</li>
+                            </ul>
+                        </div>
+                        <div class="bg-white p-6 rounded-xl shadow-sm">
+                            <h3 class="font-bold text-lg mb-2 flex items-center text-blue-600"><i class="fas fa-sitemap mr-2"></i>品牌內部狀態</h3>
+                            <ul class="list-disc list-inside text-sm space-y-1">
+                                <li>多年缺乏穩定行銷領導 → 缺少一致的 Brand Narrative。</li>
+                                <li>行銷節奏偏操作層次（下廣告、做圖、出文）→ 缺乏整體 Brand Idea。</li>
+                                <li>Creative Output 普遍偏「生意導向」→ 欠缺吸睛與故事性內容。</li>
+                            </ul>
+                        </div>
+                        <div class="bg-white p-6 rounded-xl shadow-sm">
+                            <h3 class="font-bold text-lg mb-2 flex items-center text-blue-600"><i class="fas fa-magnifying-glass mr-2"></i>外部觀察</h3>
+                            <ul class="list-disc list-inside text-sm space-y-1">
+                                <li>台灣 SaaS 電商領域競爭激烈：Shopify、91APP、SHOPLINE 等。</li>
+                                <li>Cyberbiz 強項在「整合性系統」、「多平台串接」→ 應該成為明確品牌主張。</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <div>
+                    <h2 class="text-2xl font-bold text-slate-800 mb-4">行銷目標：短、中、長期規劃</h2>
+                    <p class="text-slate-600 mb-6">本計畫旨在透過分階段的策略，逐步實現從獲取潛客到建立品牌忠誠度的全面目標。點擊下方卡片以查看各階段的詳細內容與KPI。</p>
+                    <div class="grid md:grid-cols-3 gap-6">
+                        <div class="bg-white p-6 rounded-xl shadow-sm accordion-trigger cursor-pointer">
+                            <h3 class="font-bold text-lg mb-2 text-blue-700">短期目標 (0-6個月)</h3>
+                            <p class="text-slate-600 mb-4 text-sm">核心：快速獲取潛在客戶名單，協助業務推進銷售。</p>
+                            <div class="accordion-content">
+                                <h4 class="font-semibold mt-4 mb-2">重點項目：</h4>
+                                <ul class="list-disc list-inside text-sm space-y-1">
+                                    <li>推動線上廣告、社群行銷、SEO/SEM 等管道導流。</li>
+                                    <li>設計高吸引力的 Lead Magnet（如白皮書、免費試用、工具包）。</li>
+                                    <li>建立完善的線索收集與管理機制（CRM）。</li>
+                                </ul>
+                                <h4 class="font-semibold mt-4 mb-2">KPI 指標：</h4>
+                                <ul class="list-disc list-inside text-sm space-y-1">
+                                    <li>潛在客戶名單數量（月增率20%）。</li>
+                                    <li>網站訪客數及轉換率（轉換率達3-5%）。</li>
+                                    <li>活動或廣告點擊率（CTR）提升。</li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div class="bg-white p-6 rounded-xl shadow-sm accordion-trigger cursor-pointer">
+                            <h3 class="font-bold text-lg mb-2 text-blue-700">中期目標 (6-12個月)</h3>
+                            <p class="text-slate-600 mb-4 text-sm">核心：建立品牌知名度與提升客戶忠誠度。</p>
+                             <div class="accordion-content">
+                                <h4 class="font-semibold mt-4 mb-2">重點項目：</h4>
+                                <ul class="list-disc list-inside text-sm space-y-1">
+                                    <li>持續經營社群與內容行銷（包含部落格、YouTube、Podcast 等）。</li>
+                                    <li>發展品牌故事與視覺識別，強化品牌印象。</li>
+                                    <li>啟動客戶關係管理與忠誠計畫（會員制度、定期溝通）。</li>
+                                </ul>
+                                <h4 class="font-semibold mt-4 mb-2">KPI 指標：</h4>
+                                <ul class="list-disc list-inside text-sm space-y-1">
+                                    <li>品牌知名度提升（透過調查、社群觸及率追蹤）。</li>
+                                    <li>社群粉絲數與互動率（月增10%以上）。</li>
+                                    <li>客戶回購率與 NPS（淨推薦值）提升。</li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div class="bg-white p-6 rounded-xl shadow-sm accordion-trigger cursor-pointer">
+                            <h3 class="font-bold text-lg mb-2 text-blue-700">長期目標 (1年以上)</h3>
+                            <p class="text-slate-600 mb-4 text-sm">核心：深度開發潛在客戶、挖掘競品客戶並促成轉移。</p>
+                             <div class="accordion-content">
+                                <h4 class="font-semibold mt-4 mb-2">重點項目：</h4>
+                                <ul class="list-disc list-inside text-sm space-y-1">
+                                    <li>利用數據分析精準識別潛在與競品客戶群。</li>
+                                    <li>設計差異化產品方案與客製化服務。</li>
+                                    <li>持續優化用戶體驗，強化用戶黏性與口碑行銷。</li>
+                                </ul>
+                                <h4 class="font-semibold mt-4 mb-2">KPI 指標：</h4>
+                                <ul class="list-disc list-inside text-sm space-y-1">
+                                    <li>潛在客戶培養成為正式客戶比例提升。</li>
+                                    <li>競品客戶轉換率（月度/季度分析）。</li>
+                                    <li>品牌市場佔有率逐年成長。</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div>
+                    <h2 class="text-2xl font-bold text-slate-800 mb-4">核心KPI指標預覽</h2>
+                    <p class="text-slate-600 mb-6 text-center max-w-2xl mx-auto">此圖表展示了短期與中期目標中的核心KPI，旨在提供一個量化的成功標準，作為評估行銷活動成效的依據。</p>
+                    <div class="bg-white p-4 md:p-6 rounded-xl shadow-sm">
+                        <div class="chart-container">
+                            <canvas id="kpiChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Blueprint Section -->
+            <section id="blueprint" class="content-section hidden space-y-8">
+                <div>
+                    <h2 class="text-2xl font-bold text-slate-800 mb-4">核心策略概述</h2>
+                    <p class="text-slate-600 mb-6">我們的成功基於四大核心策略支柱。這些策略相輔相成，從數據驅動的客戶獲取到跨部門的緊密協作，共同構建了一個全面的行銷體系，旨在推動可持續的業務增長。</p>
+                    <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
+                        <div class="bg-white p-6 rounded-xl shadow-sm border-l-4 border-blue-500">
+                            <h3 class="font-bold text-lg mb-2 flex items-center"><i class="fas fa-database mr-2"></i>數據驅動的潛客獲取</h3>
+                            <p class="text-sm text-slate-600">AI 優化廣告投放，結合 CRM 系統分級培養潛客。舉辦線上研討會與免費試用活動，增加用戶黏性。</p>
+                        </div>
+                        <div class="bg-white p-6 rounded-xl shadow-sm border-l-4 border-green-500">
+                            <h3 class="font-bold text-lg mb-2 flex items-center"><i class="fas fa-paint-brush mr-2"></i>品牌建設與內容行銷</h3>
+                            <p class="text-sm text-slate-600">建立專業內容生態（部落格、白皮書、影片）強化專業形象。合作 KOL 與產業媒體，擴大曝光。</p>
+                        </div>
+                        <div class="bg-white p-6 rounded-xl shadow-sm border-l-4 border-amber-500">
+                            <h3 class="font-bold text-lg mb-2 flex items-center"><i class="fas fa-comment-dots mr-2"></i>用戶體驗與社群經營</h3>
+                            <p class="text-sm text-slate-600">建立專屬用戶社群，提供技術支援與交流平台。收集用戶反饋，持續優化產品功能。</p>
+                        </div>
+                        <div class="bg-white p-6 rounded-xl shadow-sm border-l-4 border-red-500">
+                            <h3 class="font-bold text-lg mb-2 flex items-center"><i class="fas fa-handshake mr-2"></i>跨部門協同與銷售支持</h3>
+                            <p class="text-sm text-slate-600">與業務、客服團隊密切合作，優化客戶旅程。提供定制化行銷資料與培訓，提升業務成交率。</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div>
+                    <h2 class="text-2xl font-bold text-slate-800 mb-4">落地執行方案（時間軸）</h2>
+                    <p class="text-slate-600 mb-6">這是一個清晰的執行藍圖，詳細列出了各項行銷活動的內容、負責部門、執行時間及關鍵績效指標(KPI)。這個時間軸確保了所有團隊成員對目標和時程有一致的理解。</p>
+                    <div class="bg-white p-4 rounded-xl shadow-sm overflow-x-auto">
+                        <table class="w-full text-sm text-left text-slate-600">
+                            <thead class="text-xs text-slate-700 uppercase bg-slate-100">
+                                <tr>
+                                    <th scope="col" class="px-6 py-3">項目</th>
+                                    <th scope="col" class="px-6 py-3">內容</th>
+                                    <th scope="col" class="px-6 py-3">負責部門</th>
+                                    <th scope="col" class="px-6 py-3">時間</th>
+                                    <th scope="col" class="px-6 py-3">KPI</th>
+                                </tr>
+                            </thead>
+                            <tbody id="timeline-body">
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Social Media Section -->
+            <section id="social" class="content-section hidden space-y-8">
+                <div>
+                    <h2 class="text-2xl font-bold text-slate-800 mb-4">社群及自媒體經營策略</h2>
+                    <p class="text-slate-600 mb-6">社群媒體是我們與潛在客戶和現有用戶建立聯繫、傳遞品牌價值的重要管道。此專區詳細規劃了我們的社群經營目標、內容策略與成效衡量指標，以確保每個平台都能發揮最大效益。</p>
+                    <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+                        <div class="bg-white p-6 rounded-xl shadow-sm">
+                            <h3 class="font-bold text-lg mb-2 flex items-center"><span class="icon-bg mr-2"><i class="fas fa-bullseye"></i></span>目標設定</h3>
+                            <ul class="list-disc list-inside text-sm text-slate-600 space-y-1">
+                                <li>品牌曝光與認知提升。</li>
+                                <li>社群活躍度及用戶黏著度提升。</li>
+                                <li>透過內容帶動潛在客戶名單與產品轉換。</li>
+                            </ul>
+                        </div>
+                        <div class="bg-white p-6 rounded-xl shadow-sm">
+                            <h3 class="font-bold text-lg mb-2 flex items-center"><span class="icon-bg mr-2"><i class="fas fa-users"></i></span>目標族群</h3>
+                            <ul class="list-disc list-inside text-sm text-slate-600 space-y-1">
+                                <li>中小企業主、電商創業者。</li>
+                                <li>電商運營經理、行銷企劃人員。</li>
+                                <li>對數位轉型有需求的傳統零售業者。</li>
+                            </ul>
+                        </div>
+                        <div class="bg-white p-6 rounded-xl shadow-sm">
+                            <h3 class="font-bold text-lg mb-2 flex items-center"><span class="icon-bg mr-2"><i class="fas fa-lightbulb"></i></span>內容策略</h3>
+                            <ul class="list-disc list-inside text-sm text-slate-600 space-y-1">
+                                <li>教育型內容：系列教學文章、影音，涵蓋電商平台搭建、數據分析等。</li>
+                                <li>故事型內容：客戶成功案例、員工專訪，塑造品牌溫度與信任感。</li>
+                                <li>互動型內容：問答投票、挑戰賽、抽獎活動激發社群參與。</li>
+                            </ul>
+                        </div>
+                        <div class="bg-white p-6 rounded-xl shadow-sm">
+                            <h3 class="font-bold text-lg mb-2 flex items-center"><span class="icon-bg mr-2"><i class="fas fa-mobile-alt"></i></span>平台經營重點</h3>
+                            <ul class="list-disc list-inside text-sm text-slate-600 space-y-1">
+                                <li>Facebook / LinkedIn：深度文章分享、專業社群經營。</li>
+                                <li>Instagram / YouTube：視覺化教學與案例影片，增強品牌辨識度。</li>
+                                <li>自有平台：建立專屬討論區、用戶論壇。</li>
+                            </ul>
+                        </div>
+                         <div class="bg-white p-6 rounded-xl shadow-sm">
+                            <h3 class="font-bold text-lg mb-2 flex items-center"><span class="icon-bg mr-2"><i class="fas fa-chart-line"></i></span>成效衡量指標（KPI）</h3>
+                            <ul class="list-disc list-inside text-sm text-slate-600 space-y-1">
+                                <li>社群粉絲數及成長率。</li>
+                                <li>帖文互動率（按讚、留言、分享）。</li>
+                                <li>直播觀看數與參與率。</li>
+                                <li>潛在客戶名單及轉換率。</li>
+                                <li>用戶生成內容數量與質量。</li>
+                            </ul>
+                        </div>
+                        <div class="bg-white p-6 rounded-xl shadow-sm">
+                            <h3 class="font-bold text-lg mb-2 flex items-center"><span class="icon-bg mr-2"><i class="fas fa-tools"></i></span>團隊配置與工具</h3>
+                            <ul class="list-disc list-inside text-sm text-slate-600 space-y-1">
+                                <li>專職內容企劃、社群經營、影音製作、數據分析。</li>
+                                <li>使用社群管理工具（Hootsuite）、數據分析平台（Google Analytics）等。</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Initiatives Section -->
+            <section id="initiatives" class="content-section hidden space-y-8">
+                 <div>
+                    <h2 class="text-2xl font-bold text-slate-800 mb-4">新客開發與舊客維護創意方案</h2>
+                    <p class="text-slate-600 mb-6">為了持續吸引新客戶並維繫舊客戶的忠誠度，我們設計了一系列創新的行銷活動。這些方案結合了AI技術、社群互動與獨特的體驗，旨在創造市場話題並深化客戶關係。</p>
+                    <div class="grid md:grid-cols-2 gap-8">
+                        <div class="space-y-4">
+                            <h3 class="text-xl font-bold text-slate-800">新客開發方案</h3>
+                            <h4 class="text-lg font-semibold text-blue-600 mt-6">常規方案</h4>
+                            <div id="new-customer-regular-initiatives" class="space-y-3"></div>
+                            <h4 class="text-lg font-semibold text-blue-600 mt-6">創意方案</h4>
+                            <div id="new-customer-creative-initiatives" class="space-y-3"></div>
+                        </div>
+                        <div class="space-y-4">
+                            <h3 class="text-xl font-bold text-slate-800">舊客維護方案</h3>
+                             <h4 class="text-lg font-semibold text-blue-600 mt-6">常規方案</h4>
+                            <div id="old-customer-regular-initiatives" class="space-y-3"></div>
+                            <h4 class="text-lg font-semibold text-blue-600 mt-6">創意方案</h4>
+                            <div id="old-customer-creative-initiatives" class="space-y-3"></div>
+                        </div>
+                    </div>
+                </div>
+                <div>
+                    <h2 class="text-2xl font-bold text-slate-800 mb-4">簽約客戶 KOL 經營包裝方案</h2>
+                    <p class="text-slate-600 mb-6">我們相信最有力的品牌大使就是滿意的客戶。此方案旨在將我們的簽約客戶打造成為行業內的意見領袖(KOL)，透過賦能與支持，讓他們的故事為我們發聲，創造真實且強大的口碑效應。</p>
+                    <div class="bg-white p-6 rounded-xl shadow-sm">
+                        <h3 class="font-bold text-lg mb-2 flex items-center text-blue-600"><i class="fas fa-cubes mr-2"></i>方案內容</h3>
+                        <ul class="list-disc list-inside text-sm text-slate-600 space-y-1">
+                            <li>KOL 專屬簽約包裝：個人化品牌設計、定制化內容支持、媒體曝光機會。</li>
+                            <li>KOL 成長扶持計畫：專屬培訓資源、數據與行銷工具支持、定期策略諮詢。</li>
+                            <li>雙向互動與激勵機制：聯合行銷活動、績效獎勵制度、建立「Cyberbiz KOL 俱樂部」。</li>
+                        </ul>
+                        <div class="mt-6">
+                            <h3 class="font-bold text-lg mb-2 flex items-center text-blue-600"><i class="fas fa-list-ol mr-2"></i>執行步驟</h3>
+                             <div class="flex flex-col md:flex-row items-center justify-between space-y-4 md:space-y-0 md:space-x-4 text-slate-600">
+                                <div class="text-center md:text-left">
+                                    <span class="text-sm font-semibold text-blue-600">Q1</span>
+                                    <p class="font-bold">方案啟動</p>
+                                </div>
+                                <div class="text-2xl text-slate-300">→</div>
+                                <div class="text-center md:text-left">
+                                    <span class="text-sm font-semibold text-blue-600">Q1-Q2</span>
+                                    <p class="font-bold">品牌包裝</p>
+                                </div>
+                                <div class="text-2xl text-slate-300">→</div>
+                                <div class="text-center md:text-left">
+                                    <span class="text-sm font-semibold text-blue-600">Q2-Q3</span>
+                                    <p class="font-bold">培訓與輔導</p>
+                                </div>
+                                <div class="text-2xl text-slate-300">→</div>
+                                <div class="text-center md:text-left">
+                                    <span class="text-sm font-semibold text-blue-600">Q3-Q4</span>
+                                    <p class="font-bold">活動與曝光</p>
+                                </div>
+                                <div class="text-2xl text-slate-300">→</div>
+                                <div class="text-center md:text-left">
+                                    <span class="text-sm font-semibold text-blue-600">持續進行</span>
+                                    <p class="font-bold">績效評估與優化</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="mt-6">
+                            <h3 class="font-bold text-lg mb-2 flex items-center text-blue-600"><i class="fas fa-bullhorn mr-2"></i>預期效益</h3>
+                            <ul class="list-disc list-inside text-sm text-slate-600 space-y-1">
+                                <li>提升簽約客戶的品牌影響力及忠誠度。</li>
+                                <li>強化產品口碑與用戶轉介紹，降低獲客成本。</li>
+                                <li>創造多元內容資產，支持後續全渠道行銷。</li>
+                                <li>建立深度合作夥伴網絡，促進長期營收增長。</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Team & AI Section -->
+            <section id="team_ai" class="content-section hidden space-y-8">
+                <div>
+                    <h2 class="text-2xl font-bold text-slate-800 mb-4">團隊發展與管理</h2>
+                    <p class="text-slate-600 mb-6">一個成功的策略需要一個高效的團隊來執行。我們規劃了清晰的組織架構、工作流程與成長路徑，並將導入AI工具輔助管理，以確保團隊能夠高效協作，共同達成目標。</p>
+                    <div class="grid md:grid-cols-2 gap-6">
+                        <div class="bg-white p-6 rounded-xl shadow-sm">
+                            <h3 class="font-bold text-lg mb-2 flex items-center text-blue-600"><i class="fas fa-project-diagram mr-2"></i>組織架構與職責分工</h3>
+                            <ul class="list-disc list-inside text-sm text-slate-600 space-y-1">
+                                <li>團隊劃分：依職能分為內容行銷、數位廣告、社群運營等小組。</li>
+                                <li>角色設定：行銷主管、項目經理／專案負責人、專員／執行。</li>
+                                <li>定期溝通：週會討論進度、月會總結與調整策略。</li>
+                            </ul>
+                        </div>
+                        <div class="bg-white p-6 rounded-xl shadow-sm">
+                            <h3 class="font-bold text-lg mb-2 flex items-center text-blue-600"><i class="fas fa-tasks mr-2"></i>目標設定與工作流程</h3>
+                            <ul class="list-disc list-inside text-sm text-slate-600 space-y-1">
+                                <li>目標制定：使用 OKR 或 KPI 制度，細化至部門與個人。</li>
+                                <li>計劃落地：每月/每季制定行銷計劃與活動排程。</li>
+                                <li>專案管理：利用工具（如 Jira、Trello、Asana）進行任務分配與追蹤。</li>
+                            </ul>
+                        </div>
+                        <div class="bg-white p-6 rounded-xl shadow-sm">
+                            <h3 class="font-bold text-lg mb-2 flex items-center text-blue-600"><i class="fas fa-trophy mr-2"></i>績效考核與激勵</h3>
+                            <ul class="list-disc list-inside text-sm text-slate-600 space-y-1">
+                                <li>績效指標：結合量化與質化指標。</li>
+                                <li>定期評估：季度或半年績效回顧。</li>
+                                <li>激勵方案：績效獎金、晉升機會、專業培訓。</li>
+                            </ul>
+                        </div>
+                        <div class="bg-white p-6 rounded-xl shadow-sm">
+                            <h3 class="font-bold text-lg mb-2 flex items-center text-blue-600"><i class="fas fa-seedling mr-2"></i>人才培育與成長</h3>
+                            <ul class="list-disc list-inside text-sm text-slate-600 space-y-1">
+                                <li>能力提升：安排內部與外部培訓。</li>
+                                <li>知識分享：建立行銷知識庫與案例庫。</li>
+                                <li>導入 AI 工具輔助管理：自動化報表與數據監控；AI 協助優化廣告投放與內容生成；智能任務分配系統。</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+                <div>
+                    <h2 class="text-2xl font-bold text-slate-800 mb-4">AI 發展應用</h2>
+                    <p class="text-slate-600 mb-6">AI不僅是行銷的工具，更是驅動業務模式創新的核心引擎。我們計劃將AI技術深度整合到產品與服務的各個層面，從庫存管理到客戶服務，全面提升營運效率與客戶體驗。</p>
+                    <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+                        <div class="bg-white p-6 rounded-xl shadow-sm">
+                            <h3 class="font-bold text-lg mb-2 flex items-center text-blue-600"><i class="fas fa-truck mr-2"></i>庫存與物流</h3>
+                            <ul class="list-disc list-inside text-sm text-slate-600 space-y-1">
+                                <li>AI 智能庫存預測系統：利用歷史銷售數據、季節性趨勢和市場動態，預測未來庫存需求。</li>
+                                <li>智慧退貨與換貨決策系統：分析歷史退貨原因與用戶行為，自動判斷是否批准退換貨請求。</li>
+                            </ul>
+                        </div>
+                        <div class="bg-white p-6 rounded-xl shadow-sm">
+                            <h3 class="font-bold text-lg mb-2 flex items-center text-blue-600"><i class="fas fa-tags mr-2"></i>商品與定價</h3>
+                            <ul class="list-disc list-inside text-sm text-slate-600 space-y-1">
+                                <li>AI 商品標籤與分類自動化：自動為新上架商品生成精準標籤與分類，提升商品搜尋與推薦準確度。</li>
+                                <li>AI 驅動的價格優化引擎：根據競品價格、庫存量、銷售速度和顧客行為，自動動態調整商品價格。</li>
+                                <li>智能產品描述生成器：自動產生富有吸引力且符合 SEO 的產品描述。</li>
+                            </ul>
+                        </div>
+                        <div class="bg-white p-6 rounded-xl shadow-sm">
+                            <h3 class="font-bold text-lg mb-2 flex items-center text-blue-600"><i class="fas fa-headset mr-2"></i>客戶服務與行銷</h3>
+                             <ul class="list-disc list-inside text-sm text-slate-600 space-y-1">
+                                <li>智能客服與訂單查詢助理：內建 AI 聊天助理，幫助用戶即時查詢訂單狀態，降低客服人力負擔。</li>
+                                <li>AI 產品推薦引擎：基於用戶瀏覽、購買及收藏行為的即時推薦系統，提高客單價與購買率。</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const tabs = document.querySelectorAll('[data-tab]');
+            const contentSections = document.querySelectorAll('.content-section');
+            const overviewAccordionTriggers = document.querySelectorAll('#overview .accordion-trigger');
+            
+            // 定義 populateTimeline 函數來填充時間軸表格
+            function populateTimeline() {
+                const timelineBody = document.getElementById('timeline-body');
+                const timelineData = [
+                    { item: '潛客獲取活動', content: '啟動 AI 精準廣告，舉辦每月線上研討會', department: '行銷部', time: 'Q1-Q4', kpi: '潛在客戶數、活動報名率' },
+                    { item: '內容行銷', content: '發布每週專業文章與月度案例分析，拍攝教學短影片', department: '內容團隊', time: '持續', kpi: '內容瀏覽量、社群分享數' },
+                    { item: '品牌合作', content: '與 3 位 KOL 合作發布專題，參加產業展覽', department: '公關/行銷', time: 'Q2-Q3', kpi: '媒體曝光量、品牌聲量調查' },
+                    { item: '用戶社群經營', content: '建立 Discord/Line 群組，定期舉辦線上交流與問答', department: '客戶成功團隊', time: 'Q2 開始持續', kpi: '社群活躍度、用戶滿意度' },
+                    { item: '銷售支持', content: '製作行銷手冊與案例集，舉辦銷售培訓', department: '行銷+銷售', time: 'Q1-Q2', kpi: '銷售轉換率提升' },
+                    { item: '數據分析與優化', content: '建立月度行銷效果報告，利用 AI 調整投放策略', department: '數據分析團隊', time: '持續', kpi: 'ROI、CAC' },
+                ];
+                
+                timelineData.forEach(row => {
+                    const tr = document.createElement('tr');
+                    tr.className = 'bg-white border-b hover:bg-slate-50';
+                    tr.innerHTML = `
+                        <th scope="row" class="px-6 py-4 font-medium text-slate-900 whitespace-nowrap">${row.item}</th>
+                        <td class="px-6 py-4">${row.content}</td>
+                        <td class="px-6 py-4">${row.department}</td>
+                        <td class="px-6 py-4">${row.time}</td>
+                        <td class="px-6 py-4">${row.kpi}</td>
+                    `;
+                    timelineBody.appendChild(tr);
+                });
+            }
+
+            const newCustomerInitiatives = {
+                regular: [
+                    { title: 'AI 智慧電商診斷免費體驗', description: '提供一套 AI 驅動的電商營運健康檢查，給出優化建議，吸引有需求的中小企業主。' },
+                    { title: '跨境電商新手營線上密訓營', description: '結合 Cyberbiz 工具教學、成功案例分享與實戰演練，培養新手創業者對產品的忠誠度。' },
+                    { title: '邀請創業好友一起賺推薦獎勵計畫', description: '推動用戶邀請身邊創業者加入，推薦人與新用戶皆可獲得獎勵。' },
+                ],
+                creative: [
+                    { title: '元宇宙商店快閃體驗', description: '在元宇宙平台打造 Cyberbiz 品牌快閃店，讓潛在客戶用虛擬角色體驗開店、管理庫存、行銷推廣。' },
+                    { title: 'AI 創業搭檔計畫', description: '結合 AI 智能助手和真實創業導師，提供「雙重輔助」，吸引想快速起步的創業者。' },
+                    { title: '互動式故事式行銷劇場', description: '用多平台打造一個「電商創業故事劇場」，讓觀眾參與劇情發展，間接體驗產品功能與優勢。' },
+                ]
+            };
+
+            const oldCustomerInitiatives = {
+                regular: [
+                    { title: '成長加速器專屬客戶成功計畫', description: '針對舊客戶設計分階段成長方案，結合顧問輔導與數據分析，幫助他們突破銷售瓶頸。' },
+                    { title: 'VIP 智慧社群年度會員制', description: '建立高價值用戶專屬社群，提供專屬內容、技術培訓與交流活動。' },
+                    { title: '智能回饋與獎勵系統', description: '利用 AI 分析客戶行為，個性化推送專屬優惠、產品升級方案。' },
+                ],
+                creative: [
+                    { title: '資料共創黑客松', description: '邀請舊客戶參與黑客松，與團隊共創解決方案，增加用戶黏性和參與感。' },
+                    { title: '個人化 AI 成長導航儀', description: '基於客戶數據，打造一個像遊戲「升級系統」的成長導航儀，為用戶定制專屬成長路徑與任務。' },
+                    { title: '跨品牌共創產品實驗室', description: '選出高價值舊客戶作為「產品共創團隊」，參與新功能開發。' },
+                ]
+            };
+
+            // 建立折疊式內容的通用函數
+            function createAccordion(containerId, items) {
+                const container = document.getElementById(containerId);
+                container.innerHTML = '';
+                items.forEach(item => {
+                    const div = document.createElement('div');
+                    div.className = 'bg-white rounded-xl shadow-sm';
+                    div.innerHTML = `
+                        <button class="w-full text-left p-4 font-semibold text-slate-700 flex justify-between items-center accordion-trigger">
+                            <span>${item.title}</span>
+                            <span class="transform transition-transform duration-300">▼</span>
+                        </button>
+                        <div class="accordion-content px-4 pb-4 text-slate-600">
+                            <p>${item.description}</p>
+                        </div>
+                    `;
+                    container.appendChild(div);
+                });
+            }
+            
+            // 呼叫函數以建立所有折疊式內容
+            createAccordion('new-customer-regular-initiatives', newCustomerInitiatives.regular);
+            createAccordion('new-customer-creative-initiatives', newCustomerInitiatives.creative);
+            createAccordion('old-customer-regular-initiatives', oldCustomerInitiatives.regular);
+            createAccordion('old-customer-creative-initiatives', oldCustomerInitiatives.creative);
+
+            
+            // 為所有創意方案的折疊式按鈕添加事件監聽器
+            document.querySelectorAll('#initiatives .accordion-trigger').forEach(trigger => {
+                 trigger.addEventListener('click', function() {
+                    const content = this.nextElementSibling;
+                    const icon = this.querySelector('span:last-child');
+                    if (content.style.maxHeight) {
+                        content.style.maxHeight = null;
+                        icon.style.transform = 'rotate(0deg)';
+                    } else {
+                        content.style.maxHeight = content.scrollHeight + "px";
+                        icon.style.transform = 'rotate(180deg)';
+                    }
+                });
+            });
+
+
+            // 處理選項卡切換
+            tabs.forEach(tab => {
+                tab.addEventListener('click', () => {
+                    const target = tab.getAttribute('data-tab');
+
+                    tabs.forEach(t => {
+                        t.classList.remove('tab-active');
+                        t.classList.add('tab-inactive');
+                    });
+
+                    tab.classList.add('tab-active');
+                    tab.classList.remove('tab-inactive');
+
+                    contentSections.forEach(section => {
+                        if (section.id === target) {
+                            section.classList.remove('hidden');
+                        } else {
+                            section.classList.add('hidden');
+                        }
+                    });
+                });
+            });
+            
+            // 為總覽區塊的折疊式按鈕添加事件監聽器
+            overviewAccordionTriggers.forEach(trigger => {
+                trigger.addEventListener('click', function() {
+                    const content = this.querySelector('.accordion-content');
+                    if(content) {
+                        if (content.style.maxHeight) {
+                            content.style.maxHeight = null;
+                        } else {
+                            content.style.maxHeight = content.scrollHeight + "px";
+                        }
+                    }
+                });
+            });
+
+            const ctx = document.getElementById('kpiChart').getContext('2d');
+            const kpiChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: ['潛客名單月增率', '網站轉換率', '社群互動月增率', '客戶回購率提升'],
+                    datasets: [{
+                        label: '目標值 (%)',
+                        data: [20, 4, 10, 5],
+                        backgroundColor: [
+                            'rgba(59, 130, 246, 0.8)',
+                            'rgba(34, 197, 94, 0.8)',
+                            'rgba(245, 158, 11, 0.8)',
+                            'rgba(239, 68, 68, 0.8)'
+                        ],
+                        borderColor: [
+                            'rgba(59, 130, 246, 1)',
+                            'rgba(34, 197, 94, 1)',
+                            'rgba(245, 158, 11, 1)',
+                            'rgba(239, 68, 68, 1)'
+                        ],
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                callback: function(value) {
+                                    return value + '%'
+                                }
+                            }
+                        },
+                        x: {
+                            ticks: {
+                                callback: function(value) {
+                                    const label = this.getLabelForValue(value);
+                                    if (label.length > 8) {
+                                        return label.match(/.{1,8}/g);
+                                    }
+                                    return label;
+                                }
+                            }
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+                        title: {
+                            display: true,
+                            text: '短中期核心KPI目標'
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return context.dataset.label + ': ' + context.parsed.y + '%';
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+            
+            // 在 DOM 載入後呼叫 populateTimeline 函數
+            populateTimeline();
+        });
+    </script>
+</body>
+</html>
